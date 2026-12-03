@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden Cham Thai — Menu | Tulum</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #111; color: #f2f2f2; }
+  header { background: #000; color: #fff; padding: 26px 20px 20px; text-align: center; border-bottom: 3px solid #d4af37; position: relative; }
+  header img.logo { max-width: 240px; width: 60%; height: auto; display: block; margin: 0 auto; }
+  header p { margin: 10px 0 0; opacity: .85; letter-spacing: 2px; font-size: 13px; }
+  #langToggle { position: absolute; top: 12px; right: 12px; background: #1c1c1c; color: #d4af37; border: 1px solid #d4af37; border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  h2.cat { color: #d4af37; text-transform: uppercase; letter-spacing: 1px; font-size: 20px; margin: 28px 0 12px; border-bottom: 1px solid #333; padding-bottom: 6px; }
+  .plato { background: #1c1c1c; border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; gap: 14px; }
+  .plato img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+  .plato .info { flex: 1; min-width: 0; }
+  .plato .fila { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .plato h3 { margin: 0; font-size: 17px; }
+  .precio { font-weight: bold; font-size: 17px; color: #d4af37; white-space: nowrap; }
+  .plato p { margin: 6px 0 0; color: #bbb; font-size: 13px; line-height: 1.45; }
+  #estado { text-align: center; color: #888; font-size: 13px; margin-top: 22px; }
+  .vacio { text-align: center; color: #888; padding: 30px 0; }
+  footer { text-align: center; color: #888; font-size: 13px; padding: 0 20px 30px; line-height: 1.7; }
+  footer a { color: #d4af37; text-decoration: none; }
+  /* Language picker overlay */
+  #picker { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  #picker img.logo { max-width: 240px; width: 60%; height: auto; margin-bottom: 26px; }
+  #picker h2 { color: #d4af37; font-size: 22px; margin: 0 0 6px; }
+  #picker p { color: #bbb; margin: 0 0 26px; font-size: 15px; }
+  #picker button { display: block; width: 240px; margin: 0 auto 12px; padding: 16px; font-size: 18px; font-weight: bold; border-radius: 12px; border: 2px solid #d4af37; background: #1c1c1c; color: #d4af37; cursor: pointer; }
+  #picker button:hover { background: #d4af37; color: #111; }
+</style>
+</head>
+<body>
+<div id="picker" style="display:none">
+  <img class="logo" src="images/logo-golden-cham-thai.webp" alt="Golden Cham Thai">
+  <h2>Choose your language</h2>
+  <p>Elige tu idioma</p>
+  <button onclick="elegirIdioma('en')">English</button>
+  <button onclick="elegirIdioma('es')">Español</button>
+</div>
+<header>
+  <button id="langToggle" onclick="cambiarIdioma()">ES</button>
+  <img class="logo" src="images/logo-golden-cham-thai.webp" alt="Golden Cham Thai">
+  <p>TULUM &middot; THAI FOOD</p>
+</header>
+<main>
+  <div id="menu"><p class="vacio">Loading menu&hellip;</p></div>
+  <p id="estado"></p>
+</main>
+<footer>
+  Instagram <a href="https://www.instagram.com/goldenthai.tulum">@goldenthai.tulum</a> &middot; Av. Tulum entre Saturno y Luna Sur, Tulum Centro<br>
+  Tel +52 984 120 3206<br>
+  <span id="notaPrecios">Prices in Mexican pesos (MXN).</span>
+</footer>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyUuWt3BY0bE6emYHB-Oe6tenRmXSURWhwwbgUtUCIPc-tGJZMVWh3GXlvuDxfVrcTG/exec";
+const ORDEN_EN = ["Appetizers","Salads","Soups","Fried rice","Curry","Noodles","Special stir fry","Desserts","Extras","Drinks","Beer","Wine"];
+const ORDEN_ES = ["Entradas","Ensaladas","Sopas","Arroz frito","Curry","Fideos","Salteados especiales","Postres","Extras","Bebidas","Cerveza","Vino"];
+const T = {
+  en: { loading: "Loading menu…", empty: "No dishes available at the moment.", error: "Could not load the menu. Please try again in a moment.", updated: "Last updated: ", prices: "Prices in Mexican pesos (MXN).", toggle: "ES" },
+  es: { loading: "Cargando el menú…", empty: "No hay platillos disponibles por el momento.", error: "No se pudo cargar el menú. Inténtalo de nuevo en un momento.", updated: "Última actualización: ", prices: "Precios en pesos mexicanos (MXN).", toggle: "EN" }
+};
+let lang = localStorage.getItem("gc-lang") || "";
+let datos = null;
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function elegirIdioma(l){ lang = l; localStorage.setItem("gc-lang", l); document.getElementById("picker").style.display = "none"; aplicarIdioma(); }
+function cambiarIdioma(){ elegirIdioma(lang === "es" ? "en" : "es"); }
+function aplicarIdioma(){
+  document.documentElement.lang = lang;
+  document.getElementById("langToggle").textContent = T[lang].toggle;
+  document.getElementById("notaPrecios").textContent = T[lang].prices;
+  if (datos) pintar(datos);
+}
+function tarjeta(d){
+  const nombre = lang === "es" ? d.nombre_es : d.nombre_en;
+  const desc = lang === "es" ? d.desc_es : d.desc_en;
+  return '<div class="plato">' +
+    (d.foto ? '<img src="images/' + esc(d.foto) + '" alt="' + esc(nombre) + '" loading="lazy">' : '') +
+    '<div class="info"><div class="fila"><h3>' + esc(nombre) + '</h3><span class="precio">$' + esc(d.precio) + '</span></div>' +
+    (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></div>';
+}
+function pintar(data){
+  const visibles = (data.dishes || []).filter(d => d.habilitado);
+  const cont = document.getElementById("menu");
+  if (!visibles.length) {
+    cont.innerHTML = '<p class="vacio">' + T[lang].empty + '</p>';
+  } else {
+    const orden = lang === "es" ? ORDEN_ES : ORDEN_EN;
+    const claveCat = lang === "es" ? "cat_es" : "cat_en";
+    let html = "";
+    const cats = orden.concat([...new Set(visibles.map(d => d[claveCat]))].filter(c => orden.indexOf(c) === -1));
+    for (const cat of cats) {
+      const items = visibles.filter(d => d[claveCat] === cat);
+      if (!items.length) continue;
+      html += '<h2 class="cat">' + esc(cat) + '</h2>';
+      for (const d of items) html += tarjeta(d);
+    }
+    cont.innerHTML = html;
+  }
+  document.getElementById("estado").textContent = T[lang].updated + new Date().toLocaleTimeString(lang === "es" ? "es-MX" : "en-US");
+}
+async function cargarMenu() {
+  try {
+    const r = await fetch(SCRIPT_URL);
+    datos = await r.json();
+    pintar(datos);
+  } catch (e) {
+    document.getElementById("menu").innerHTML = '<p class="vacio">' + T[lang].error + '</p>';
+  }
+}
+if (!lang) {
+  document.getElementById("picker").style.display = "flex";
+  document.getElementById("menu").innerHTML = '<p class="vacio">' + T.en.loading + '</p>';
+} else {
+  aplicarIdioma();
+}
+cargarMenu();
+setInterval(cargarMenu, 10000);
+</script>
+</body>
+</html>
