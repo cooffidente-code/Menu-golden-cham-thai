@@ -1,81 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Menu Admin — Golden Cham Thai</title>
-<style>
-  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f4f4f4; color: #222; }
-  header { background: #111; color: #d4af37; padding: 22px 20px; text-align: center; }
-  header img.logo { width: 220px; max-width: 60%; aspect-ratio: 1 / 1; height: auto; object-fit: contain; display: block; margin: 0 auto 8px; }
-  header p { margin: 6px 0 0; opacity: .85; color: #fff; }
-  main { max-width: 640px; margin: 0 auto; padding: 20px 16px; }
-  h2.cat { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; margin: 26px 0 10px; color: #111; border-bottom: 2px solid #d4af37; padding-bottom: 4px; }
-  .plato { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; gap: 12px; align-items: center; }
-  .plato img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
-  .plato .info { flex: 1; min-width: 0; }
-  .plato h3 { margin: 0 0 2px; font-size: 16px; }
-  .plato p { margin: 0; color: #555; font-size: 13px; }
-  .plato p.es { color: #999; font-style: italic; }
-  .badge { display: inline-block; font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 20px; margin-top: 6px; }
-  .on { background: #dcf5e3; color: #1c7a3a; }
-  .off { background: #eee; color: #888; }
-  button { border: none; border-radius: 8px; padding: 10px 14px; font-size: 14px; cursor: pointer; background: #111; color: #d4af37; white-space: nowrap; }
-  button.apagar { background: #b3261e; color: #fff; }
-  #estado { text-align: center; color: #888; font-size: 13px; margin-top: 18px; }
-  .link { text-align: center; margin-top: 10px; }
-</style>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=https://cooffidente-code.github.io/Golden/menu/admin.html">
+<title>Golden Cham Thai — Admin menú</title>
 </head>
 <body>
-<header>
-  <img class="logo" src="images/logo-golden-cham-thai.webp" alt="Golden Cham Thai">
-  <p>Menu Admin — turn dishes on or off, it shows on the menu</p>
-</header>
-<main>
-  <div id="lista"><p style="text-align:center;color:#888">Loading dishes&hellip;</p></div>
-  <p class="link"><a href="index.html">View the menu</a></p>
-  <p id="estado"></p>
-</main>
-<script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyUuWt3BY0bE6emYHB-Oe6tenRmXSURWhwwbgUtUCIPc-tGJZMVWh3GXlvuDxfVrcTG/exec";
-const ORDEN = ["Appetizers","Salads","Soups","Fried rice","Curry","Noodles","Special stir fry","Desserts","Extras","Drinks","Beer","Wine"];
-function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-async function cargar() {
-  const r = await fetch(SCRIPT_URL);
-  const data = await r.json();
-  const dishes = data.dishes || [];
-  const cont = document.getElementById("lista");
-  let html = "";
-  const cats = ORDEN.concat([...new Set(dishes.map(d => d.cat_en))].filter(c => ORDEN.indexOf(c) === -1));
-  for (const cat of cats) {
-    const items = dishes.filter(d => d.cat_en === cat);
-    if (!items.length) continue;
-    html += '<h2 class="cat">' + esc(cat) + '</h2>';
-    for (const d of items) {
-      html += '<div class="plato">' +
-        (d.foto ? '<img src="images/' + esc(d.foto) + '" alt="">' : '') +
-        '<div class="info"><h3>' + esc(d.nombre_en) + ' — $' + esc(d.precio) + '</h3>' +
-        (d.nombre_es && d.nombre_es !== d.nombre_en ? '<p class="es">' + esc(d.nombre_es) + '</p>' : '') +
-        (d.desc_en ? '<p>' + esc(d.desc_en) + '</p>' : '') +
-        '<span class="badge ' + (d.habilitado ? "on" : "off") + '">' + (d.habilitado ? "Enabled" : "Disabled") + '</span></div>' +
-        '<button class="' + (d.habilitado ? "apagar" : "") + '" onclick="cambiar(' + d.row + ',' + (!d.habilitado) + ')">' + (d.habilitado ? "Disable" : "Enable") + '</button></div>';
-    }
-  }
-  cont.innerHTML = html;
-  document.getElementById("estado").textContent = "Updated: " + new Date().toLocaleTimeString("en-US");
-}
-async function cambiar(row, habilitado) {
-  document.getElementById("estado").textContent = "Saving…";
-  await fetch(SCRIPT_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ row: row, habilitado: habilitado })
-  });
-  await new Promise(r => setTimeout(r, 800));
-  cargar();
-}
-cargar();
-</script>
+<p>El menú se mudó a <a href="https://cooffidente-code.github.io/Golden/menu/admin.html">https://cooffidente-code.github.io/Golden/menu/admin.html</a></p>
 </body>
 </html>
